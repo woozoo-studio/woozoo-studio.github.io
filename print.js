@@ -21,6 +21,30 @@
   window.addEventListener('resize', updatePreviewScale);
   updatePreviewScale();
 
+  // These smaller images are sized for the A4 layout. Web pages use the original assets.
+  const printImages = new Map(Object.entries({
+    'profile-photo.webp': 'profile-photo.jpg',
+    'kmou-symbol.png': 'kmou-symbol.png',
+    'logiflow-system-route-layout.png': 'logiflow-system-route-layout.jpg',
+    'fms-dashboard-final.png': 'fms-dashboard-final.jpg',
+    'print-traffic-start.png': 'traffic-start.jpg',
+    'print-docking-frame-clean.png': 'docking-frame-clean.jpg',
+    'mobile-app-joystick-screen.png': 'mobile-app-joystick-screen.jpg',
+    'mobile-stm32-board.png': 'mobile-stm32-board.jpg',
+    'mobile-pca9685-board.png': 'mobile-pca9685-board.jpg',
+    'mobile-servo-motor.png': 'mobile-servo-motor.jpg',
+    'tracking-pose-demo-mosaic.png': 'tracking-pose-demo-mosaic.jpg',
+    'tracking-normal-mosaic.png': 'tracking-normal-mosaic.jpg',
+    'tracking-danger-mosaic.png': 'tracking-danger-mosaic.jpg',
+    'tracking-fall-mosaic.png': 'tracking-fall-mosaic.jpg',
+    'plc.png': 'plc.jpg',
+    'plc-control-panel.png': 'plc-control-panel.jpg',
+  }));
+  const printImageSource = src => {
+    const filename = src?.startsWith('assets/') && printImages.get(src.slice('assets/'.length));
+    return filename ? 'assets/print/' + filename : src;
+  };
+
   const make = (tag, className = '', content = '') => {
     const node = document.createElement(tag);
     node.className = className;
@@ -33,7 +57,16 @@
     if (!node) throw new Error(`인쇄용 내용을 찾지 못했습니다: ${selector}`);
     return node;
   };
-  const copy = (source, selector) => pick(source, selector).cloneNode(true);
+  const copy = (source, selector) => {
+    const clone = pick(source, selector).cloneNode(true);
+    const images = clone.matches('img') ? [clone] : clone.querySelectorAll('img');
+    for (const image of images) {
+      const src = image.getAttribute('src');
+      const printSrc = printImageSource(src);
+      if (printSrc !== src) image.setAttribute('src', printSrc);
+    }
+    return clone;
+  };
   const value = (source, selector) => pick(source, selector).textContent.trim();
   const sheet = (section, label) => {
     const page = make('article', `sheet sheet-${section}`);
@@ -165,7 +198,7 @@
     add(profileSidebar, sidebarCredentials);
 
     // Projects have independent pages; Logiflow has one additional case-study page.
-    window.renderPortfolioProjects({sheet, heading, make, add});
+    window.renderPortfolioProjects({sheet, heading, make, add, printImageSource});
 
     // 5. Work history and credentials already present in the current site.
     const experience = sheet('experience', 'EXPERIENCE / EDUCATION');

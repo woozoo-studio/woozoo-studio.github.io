@@ -1,5 +1,5 @@
 // Print is edited as a self-contained document, using the same project facts.
-window.renderPortfolioProjects = ({sheet, heading, make, add}) => {
+window.renderPortfolioProjects = ({sheet, heading, make, add, printImageSource}) => {
   const projects = window.PORTFOLIO_PROJECTS;
   const paragraph = (parent, title, text) => {
     const row = make('div', 'folio-print-row');
@@ -9,7 +9,7 @@ window.renderPortfolioProjects = ({sheet, heading, make, add}) => {
   const photo = (src, alt, caption) => {
     const figure = make('figure', 'folio-print-photo');
     const image = make('img');
-    image.src = src;
+    image.src = printImageSource(src);
     image.alt = alt;
     add(figure, image, make('figcaption', '', caption));
     return figure;
@@ -116,7 +116,7 @@ window.renderPortfolioProjects = ({sheet, heading, make, add}) => {
       item.screens.forEach(screen=>add(gallery,photo(screen.src,screen.title,screen.title)));
       add(card,gallery);
     } else if(item.image) {
-      const frame=make('img','print-implementation-frame');frame.src=item.image;frame.alt=item.title+' 시연 캡처';add(card,frame);
+      const frame=make('img','print-implementation-frame');frame.src=printImageSource(item.image);frame.alt=item.title+' 시연 캡처';add(card,frame);
     } else if(item.kind==='packet') {
       const fields=make('div','print-packet-mini');
       [['0xAA','1B'],['Mode','1B'],['Data','12B'],['Check','1B'],['0x55','1B']].forEach(([name,size],i)=>{
@@ -125,7 +125,7 @@ window.renderPortfolioProjects = ({sheet, heading, make, add}) => {
     } else if(item.kind==='servo') {
       const chain=make('div','print-servo-mini');
       [['assets/mobile-stm32-board.png','STM32'],['assets/mobile-pca9685-board.png','PCA9685'],['assets/mobile-servo-motor.png','서보']].forEach(([src,title])=>{
-        const part=make('figure');const image=make('img');image.src=src;image.alt=title;add(part,image,make('figcaption','',title));add(chain,part);
+        const part=make('figure');const image=make('img');image.src=printImageSource(src);image.alt=title;add(part,image,make('figcaption','',title));add(chain,part);
       });add(card,chain);
       add(card,make('p','print-mini-interface','I2C → PWM'));
     } else {
